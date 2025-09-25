@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftFund – Your Dreams, Funded Instantly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .hero-gradient {
+            background: linear-gradient(120deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+        .cta-gradient {
+            background: linear-gradient(45deg, #2563eb, #1d4ed8);
+        }
+        .btn-primary {
+            @apply px-8 py-4 bg-blue-600 text-white font-bold rounded-lg shadow-lg hover:bg-blue-700 transform hover:-translate-y-1 transition-all duration-300 ease-in-out;
+        }
+        .btn-secondary {
+            @apply px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg shadow-md hover:bg-gray-50 transform hover:-translate-y-0.5 transition-all duration-300;
+        }
+        .card {
+            @apply bg-white p-8 rounded-2xl shadow-xl;
+        }
+        .input-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #2563eb;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        .input-range::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: #2563eb;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        /* Page transition styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Chatbot styles */
+        #chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        #chat-bubble {
+            width: 60px;
+            height: 60px;
+            background-color: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease-in-out;
+        }
+        #chat-bubble:hover {
+            transform: scale(1.1);
+        }
+        #chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom right;
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+            transform: scale(0);
+            opacity: 0;
+        }
+        #chat-window.open {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .chat-header {
+            background-color: #2563eb;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-message {
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        .chat-message.user {
+            background-color: #e0f2fe;
+            color: #0c4a6e;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .chat-message.bot {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .chat-input-area {
+            padding: 10px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+        }
+        #chat-input {
+            flex-grow: 1;
+            border: 1px solid #d1d5db;
+            border-radius: 20px;
+            padding: 10px 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #chat-input:focus {
+            border-color: #2563eb;
+        }
+        #send-btn {
+            background: none;
+            border: none;
+            padding: 0 10px;
+            cursor: pointer;
+            color: #2563eb;
+        }
+        /* 3D Testimonial Carousel Styles */
+        .testimonial-scene {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px; /* Adjust as needed */
+            perspective: 1200px;
+            overflow: hidden;
+        }
+        .testimonial-carousel {
+            width: 320px; /* Width of a single card */
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-in-out;
+        }
+        .testimonial-card {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            backface-visibility: hidden; /* Hide the back of the card when rotated */
+            -webkit-backface-visibility: hidden;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-lg fixed top-0 left-0 right-0 z-50 shadow-sm">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-2 cursor-pointer" id="home-link">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009.894 15V4A1 1 0 009 3h4a1 1 0 001-1v-1z" />
+                  <path d="M10 3a1 1 0 01.894.553l7 14a1 1 0 01-1.169 1.409l-5-1.428A1 1 0 0110.106 17V6a1 1 0 011-1h-4a1 1 0 01-1-1V3z" />
+                </svg>
+                <span class="text-2xl font-bold text-gray-900">SwiftFund</span>
+            </a>
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex space-x-8 items-center">
+                <a href="#features" class="text-gray-600 hover:text-blue-600 transition-colors nav-link">Why Us</a>
+                <a href="#how-it-works" class="text-gray-600 hover:text-blue-600 transition-colors nav-link">How It Works</a>
+                <a href="#testimonials" class="text-gray-600 hover:text-blue-600 transition-colors nav-link">Reviews</a>
+            </nav>
+            <button class="btn-primary hidden md:inline-block apply-now-btn">Apply Now</button>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200">
+            <a href="#features" class="block py-3 px-6 text-gray-700 hover:bg-gray-50 nav-link">Why Us</a>
+            <a href="#how-it-works" class="block py-3 px-6 text-gray-700 hover:bg-gray-50 nav-link">How It Works</a>
+            <a href="#testimonials" class="block py-3 px-6 text-gray-700 hover:bg-gray-50 nav-link">Reviews</a>
+            <div class="px-6 py-4">
+                <button class="w-full btn-primary text-base py-3 apply-now-btn">Apply Now</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Home Page Content -->
+        <div id="home-page" class="page active">
+            <!-- Hero Section -->
+            <section id="hero" class="hero-gradient pt-32 pb-20">
+                <div class="container mx-auto px-6 text-center">
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-4">
+                        Unlock Your Next Opportunity, <span class="text-blue-600">Instantly.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                        Get the funds you need with zero paperwork, zero waiting, and zero hassle. Your future is just a few clicks away.
+                    </p>
+                    <div id="calculator" class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-2xl border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">See Your Irresistible Offer</h2>
+                        
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="loanAmount" class="font-semibold">I need to borrow:</label>
+                                <span id="loanAmountValue" class="text-2xl font-bold text-blue-600">$5,000</span>
+                            </div>
+                            <input type="range" id="loanAmount" min="500" max="50000" step="500" value="5000" class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer input-range">
+                        </div>
+
+                        <div class="mb-8">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="loanTerm" class="font-semibold">Repayment period:</label>
+                                <span id="loanTermValue" class="text-2xl font-bold text-blue-600">24 months</span>
+                            </div>
+                            <input type="range" id="loanTerm" min="6" max="60" step="1" value="24" class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer input-range">
+                        </div>
+
+                        <div class="bg-blue-50 p-6 rounded-xl border border-blue-200 text-center">
+                            <p class="text-gray-600 mb-2">Your estimated monthly payment is only</p>
+                            <p id="monthlyPayment" class="text-5xl font-extrabold text-blue-700">$228</p>
+                            <p class="text-sm text-gray-500 mt-2">*Based on an attractive 8.9% APR. Your rate may vary.</p>
+                        </div>
+
+                        <button class="w-full btn-primary mt-8 text-xl apply-now-btn">Get My Funds Now!</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section id="features" class="py-20 bg-white">
+                 <div class="container mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Why Wait? Life Moves Fast. So Do We.</h2>
+                        <p class="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">We've redesigned lending to be simple, transparent, and built for you.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div class="text-center p-6"><div class="flex items-center justify-center h-16 w-16 mx-auto bg-blue-100 rounded-full mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></div><h3 class="text-xl font-semibold mb-2">Lightning Fast Approval</h3><p class="text-gray-600">Get a decision in under 2 minutes. We value your time.</p></div>
+                        <div class="text-center p-6"><div class="flex items-center justify-center h-16 w-16 mx-auto bg-blue-100 rounded-full mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M12 6h.01M6 12h.01M18 12h.01M7 7h.01M17 7h.01M7 17h.01M17 17h.01" /></svg></div><h3 class="text-xl font-semibold mb-2">Funds The Same Day</h3><p class="text-gray-600">Approved? The cash can be in your account within hours.</p></div>
+                        <div class="text-center p-6"><div class="flex items-center justify-center h-16 w-16 mx-auto bg-blue-100 rounded-full mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div><h3 class="text-xl font-semibold mb-2">Absolutely No Surprises</h3><p class="text-gray-600">What you see is what you get. No hidden fees, ever.</p></div>
+                        <div class="text-center p-6"><div class="flex items-center justify-center h-16 w-16 mx-auto bg-blue-100 rounded-full mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div><h3 class="text-xl font-semibold mb-2">Flexible For Your Life</h3><p class="text-gray-600">Choose a payment plan that fits your budget perfectly.</p></div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- How It Works Section -->
+            <section id="how-it-works" class="py-20 bg-gray-50">
+                 <div class="container mx-auto px-6">
+                    <div class="text-center mb-12"><h2 class="text-3xl md:text-4xl font-bold text-gray-900">Get Funded in 3 Easy Steps</h2><p class="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">It's so simple, you'll wonder why lending was ever complicated.</p></div>
+                    <div class="relative"><div class="hidden lg:block absolute top-1/2 left-0 w-full h-0.5 bg-gray-300 border-dashed border-2 border-gray-300 -translate-y-1/2"></div>
+                        <div class="grid md:grid-cols-3 gap-12 relative">
+                            <div class="text-center"><div class="relative"><div class="flex items-center justify-center w-20 h-20 mx-auto bg-white border-4 border-blue-500 text-blue-500 rounded-full text-3xl font-bold z-10 relative shadow-lg">1</div></div><h3 class="text-xl font-semibold mt-6 mb-2">Tell Us About You</h3><p class="text-gray-600">Fill out our ridiculously simple form. It takes less time than making coffee.</p></div>
+                            <div class="text-center"><div class="relative"><div class="flex items-center justify-center w-20 h-20 mx-auto bg-white border-4 border-blue-500 text-blue-500 rounded-full text-3xl font-bold z-10 relative shadow-lg">2</div></div><h3 class="text-xl font-semibold mt-6 mb-2">Get Your Offer</h3><p class="text-gray-600">Our smart tech provides an instant decision and your best possible rate.</p></div>
+                            <div class="text-center"><div class="relative"><div class="flex items-center justify-center w-20 h-20 mx-auto bg-white border-4 border-blue-500 text-blue-500 rounded-full text-3xl font-bold z-10 relative shadow-lg">3</div></div><h3 class="text-xl font-semibold mt-6 mb-2">Cash Out</h3><p class="text-gray-600">Accept your offer and watch the funds appear in your bank account today.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Testimonials Section -->
+            <section id="testimonials" class="py-20 bg-white">
+                 <div class="container mx-auto px-6">
+                    <div class="text-center mb-12"><h2 class="text-3xl md:text-4xl font-bold text-gray-900">Loved by Thousands of Go-Getters</h2><p class="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">Don't just take our word for it. Here's what real people are saying.</p></div>
+                    <div class="testimonial-scene">
+                        <div class="testimonial-carousel">
+                            <div class="card testimonial-card"><div class="flex items-center mb-4"><img src="https://placehold.co/50x50/e0f2fe/3b82f6?text=JS" alt="Jessica S." class="w-12 h-12 rounded-full mr-4"><div><h4 class="font-bold">Jessica S.</h4><p class="text-sm text-gray-500">Home Renovator</p></div></div><p class="text-gray-600 mb-4">"SwiftFund made our dream kitchen a reality. The process was unbelievably fast and easy. I applied during my lunch break and had the funds before dinner!"</p><div class="flex text-yellow-400">★★★★★</div></div>
+                            <div class="card testimonial-card"><div class="flex items-center mb-4"><img src="https://placehold.co/50x50/d1fae5/10b981?text=MB" alt="Michael B." class="w-12 h-12 rounded-full mr-4"><div><h4 class="font-bold">Michael B.</h4><p class="text-sm text-gray-500">Small Business Owner</p></div></div><p class="text-gray-600 mb-4">"I needed to buy new equipment urgently. While banks were giving me the runaround, SwiftFund approved me in minutes. A total game-changer for my business."</p><div class="flex text-yellow-400">★★★★★</div></div>
+                            <div class="card testimonial-card"><div class="flex items-center mb-4"><img src="https://placehold.co/50x50/fee2e2/ef4444?text=DA" alt="David A." class="w-12 h-12 rounded-full mr-4"><div><h4 class="font-bold">David A.</h4><p class="text-sm text-gray-500">Debt Consolidation</p></div></div><p class="text-gray-600 mb-4">"I consolidated all my credit cards into one simple payment and my stress levels just vanished. The interest rate was way better than I expected. Highly recommend!"</p><div class="flex text-yellow-400">★★★★★</div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Final CTA Section -->
+            <section class="cta-gradient py-20 text-white">
+                <div class="container mx-auto px-6 text-center">
+                    <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Your Best Offer is Waiting.</h2>
+                    <p class="text-lg md:text-xl text-blue-100 max-w-2xl mx-auto mb-8">
+                        Checking your rate is free, takes minutes, and won't affect your credit score. There's literally no reason not to see what you qualify for.
+                    </p>
+                    <button class="bg-white text-blue-600 font-bold py-4 px-10 rounded-lg shadow-xl text-xl hover:bg-gray-100 transform hover:-translate-y-1 transition-all duration-300 ease-in-out apply-now-btn">
+                        See My Rate
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Apply Now Form Page -->
+        <div id="apply-page" class="page">
+            <section class="pt-32 pb-20 bg-gray-100">
+                <div class="container mx-auto px-6">
+                    <button id="back-to-home" class="flex items-center text-gray-600 hover:text-blue-600 mb-8 font-semibold">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                        Back to Home
+                    </button>
+
+                    <div class="max-w-2xl mx-auto bg-white p-8 md:p-12 rounded-2xl shadow-2xl">
+                        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">Complete Your Application</h1>
+                        <p class="text-gray-600 mb-8">You're just moments away from your instant decision.</p>
+
+                        <!-- The mailto: action will open the user's default email client -->
+                        <form action="mailto:instantcashloanable@gmail.com" method="POST" enctype="text/plain" class="space-y-6">
+                            <div>
+                                <label for="formLoanAmount" class="block text-sm font-medium text-gray-700 mb-1">Loan Amount You Need ($)</label>
+                                <input type="number" name="Loan Amount" id="formLoanAmount" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., 5000" required>
+                            </div>
+                            <div>
+                                <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input type="text" name="Full Name" id="fullName" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="John Doe" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" name="Email Address" id="email" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="you@example.com" required>
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" name="Phone Number" id="phone" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="(555) 123-4567" required>
+                            </div>
+                             <div>
+                                <label for="purpose" class="block text-sm font-medium text-gray-700 mb-1">Purpose of Loan</label>
+                                <textarea name="Purpose of Loan" id="purpose" rows="4" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., Debt consolidation, home improvement, major purchase..." required></textarea>
+                            </div>
+                            <div class="pt-4">
+                               <button type="submit" class="w-full btn-primary text-lg">Submit Application</button>
+                               <p class="text-xs text-gray-500 mt-4 text-center">By clicking "Submit Application", your default email client will open with this information pre-filled. Simply click send to finalize.</p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+    
+    <!-- Chatbot Widget -->
+    <div id="chat-widget">
+        <div id="chat-window">
+            <div class="chat-header">SwiftFund AI Assistant</div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-message bot">Hello! I'm a test assistant. How can I help you with SwiftFund today?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask a question...">
+                <button id="send-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009.894 15V4A1 1 0 009 3h4a1 1 0 001-1v-1z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="chat-bubble">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.839 8.839 0 01-4.082-.978L4 17.635V14.28A7.002 7.002 0 012 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM4.415 12.654C4.156 12.24 4 11.736 4 11a6 6 0 1112 0c0 .736-.156 1.24-.415 1.654C15.235 13.29 14.22 14 13 14h-1v-1h1c.67 0 1.218-.372 1.5-.794.28-.42.493-.93.493-1.206a4 4 0 10-8 0c0 .276.213.786.493 1.206.282.422.83.794 1.5.794h1v1H7c-1.22 0-2.235-.71-2.585-1.346z" clip-rule="evenodd" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div><h3 class="font-bold text-white text-lg mb-2">SwiftFund</h3><p class="text-sm">Empowering your financial future, today.</p></div>
+                <div><h3 class="font-bold text-white text-lg mb-2">Quick Links</h3><ul class="space-y-2 text-sm"><li><a href="#" class="hover:text-white">Privacy Policy</a></li><li><a href="#" class="hover:text-white">Terms of Service</a></li><li><a href="#" class="hover:text-white">Contact Us</a></li></ul></div>
+                <div><h3 class="font-bold text-white text-lg mb-2">Disclaimer</h3><p class="text-xs">SwiftFund provides a platform to connect with lenders. All loan applications are subject to eligibility criteria and approval. Annual Percentage Rates (APRs) range from 8.9% to 35.99%. Repayment terms range from 6 to 60 months. Your actual rate depends on credit score, loan amount, loan term, and credit usage & history.</p></div>
+            </div>
+            <div class="mt-8 border-t border-gray-800 pt-6 text-center text-sm"><p>&copy; 2025 SwiftFund. All Rights Reserved. Built for a brighter financial future.</p></div>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loanAmountSlider = document.getElementById('loanAmount');
+            const loanTermSlider = document.getElementById('loanTerm');
+            const loanAmountValue = document.getElementById('loanAmountValue');
+            const loanTermValue = document.getElementById('loanTermValue');
+            const monthlyPayment = document.getElementById('monthlyPayment');
+            
+            const pages = document.querySelectorAll('.page');
+            const applyButtons = document.querySelectorAll('.apply-now-btn');
+            const homeLink = document.getElementById('home-link');
+            const backToHomeBtn = document.getElementById('back-to-home');
+            const formLoanAmount = document.getElementById('formLoanAmount');
+
+            // --- Mobile Menu elements ---
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // --- Chatbot elements ---
+            const chatBubble = document.getElementById('chat-bubble');
+            const chatWindow = document.getElementById('chat-window');
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+
+            // --- 3D Testimonial Carousel Elements ---
+            const carousel = document.querySelector('.testimonial-carousel');
+            const cards = document.querySelectorAll('.testimonial-card');
+
+            // --- Page Navigation Logic ---
+            function showPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.add('active');
+                    window.scrollTo(0, 0); // Scroll to top on page change
+                }
+            }
+
+            applyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Pre-fill form with calculator value
+                    if(loanAmountSlider) formLoanAmount.value = loanAmountSlider.value;
+                    showPage('apply-page');
+                });
+            });
+
+            homeLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+            });
+            
+            backToHomeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+            });
+            
+            // Handle nav links to scroll on home page
+            document.querySelectorAll('.nav-link').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    showPage('home-page');
+                    // Timeout to allow page to become visible before scrolling
+                    setTimeout(() => {
+                        const targetElement = document.querySelector(this.getAttribute('href'));
+                        if(targetElement) {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }
+                    }, 100);
+                });
+            });
+
+
+            // --- Loan Calculator Logic ---
+            function calculatePayment() {
+                const principal = parseFloat(loanAmountSlider.value);
+                const term = parseInt(loanTermSlider.value);
+                const annualRate = 8.9; 
+                const monthlyRate = (annualRate / 100) / 12;
+
+                if (principal > 0 && term > 0 && monthlyRate > 0) {
+                    const numerator = monthlyRate * Math.pow(1 + monthlyRate, term);
+                    const denominator = Math.pow(1 + monthlyRate, term) - 1;
+                    const payment = principal * (numerator / denominator);
+                    monthlyPayment.textContent = `$${Math.round(payment).toLocaleString()}`;
+                } else {
+                    monthlyPayment.textContent = '$0';
+                }
+
+                loanAmountValue.textContent = `$${principal.toLocaleString()}`;
+                loanTermValue.textContent = `${term} months`;
+            }
+
+            if (loanAmountSlider) {
+                loanAmountSlider.addEventListener('input', calculatePayment);
+                loanTermSlider.addEventListener('input', calculatePayment);
+                calculatePayment();
+            }
+
+            // --- Mobile Menu Logic ---
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Close mobile menu when any of its links/buttons are clicked
+            document.querySelectorAll('#mobile-menu .nav-link, #mobile-menu .apply-now-btn').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+
+            // --- Chatbot Logic ---
+            chatBubble.addEventListener('click', () => {
+                chatWindow.classList.toggle('open');
+            });
+
+            const sendMessage = () => {
+                const userMessage = chatInput.value.trim();
+                if (userMessage === "") return;
+
+                appendMessage(userMessage, 'user');
+                chatInput.value = "";
+
+                // Simulate bot response
+                setTimeout(() => {
+                    const botResponse = getBotResponse(userMessage);
+                    appendMessage(botResponse, 'bot');
+                }, 1000);
+            };
+
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            function appendMessage(text, type) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('chat-message', type);
+                messageElement.textContent = text;
+                chatMessages.appendChild(messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to latest message
+            }
+
+            function getBotResponse(userInput) {
+                const lowerInput = userInput.toLowerCase();
+                if (lowerInput.includes('hello') || lowerInput.includes('hi')) {
+                    return "Hi and hello world! How can I assist you with our loan products?";
+                }
+                if (lowerInput.includes('rate') || lowerInput.includes('interest')) {
+                    return "Our Annual Percentage Rates (APRs) range from a very competitive 8.9% to 35.99%. Your actual rate depends on factors like credit score and loan term.";
+                }
+                if (lowerInput.includes('how long') || lowerInput.includes('fast') || lowerInput.includes('time')) {
+                    return "Our approval process is incredibly fast! You can get a decision in under 2 minutes, and funds can be in your account the very same day.";
+                }
+                 if (lowerInput.includes('apply') || lowerInput.includes('application')) {
+                    return "You can apply by clicking the 'Apply Now' button on our website. The form is simple and only takes a few minutes to complete!";
+                }
+                if (lowerInput.includes('contact') || lowerInput.includes('support')) {
+                    return "For support, you can visit the 'Contact Us' link in our footer. We're here to help!";
+                }
+                return "I'm here to help with questions about our loans. Could you please rephrase that? You can ask about interest rates, application speed, or how to apply.";
+            }
+
+            // --- 3D Testimonial Carousel Logic ---
+            if (carousel && cards.length > 0) {
+                const cardCount = cards.length;
+                const angleIncrement = 360 / cardCount;
+                // Adjust translateZ for optimal spacing based on card width and count
+                const radius = (cards[0].offsetWidth / 2) / Math.tan(Math.PI / cardCount) + 30;
+                let currentAngle = 0;
+
+                cards.forEach((card, index) => {
+                    const rotationAngle = angleIncrement * index;
+                    card.style.transform = `rotateY(${rotationAngle}deg) translateZ(${radius}px)`;
+                });
+
+                setInterval(() => {
+                    currentAngle -= angleIncrement;
+                    carousel.style.transform = `rotateY(${currentAngle}deg)`;
+                }, 4000); // Rotate every 4 seconds
+            }
+
+        });
+    </script>
+</body>
+</html>
+
+
